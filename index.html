@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>Eyes Open 1 — Unit 3 Test: Standard</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --ok: #16a34a;
+    --err: #dc2626;
+    --warn: #d97706;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --fix: #f59e0b;
+    --fix-bg: #fffbeb;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-top: env(safe-area-inset-top, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.4;
+    -webkit-text-size-adjust: 100%;
+  }
+  .app {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-top: var(--safe-top);
+  }
+  .gate {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1000;
+    overflow-y: auto;
+  }
+  .gate.hidden { display: none; }
+  .gate-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 24px 20px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 20px 40px rgba(0,0,0,.25);
+  }
+  .gate-card h1 { font-size: 20px; margin: 0 0 6px; color: var(--primary-dark); }
+  .gate-card p { font-size: 15px; color: var(--muted); margin: 0 0 18px; }
+  .gate-card label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+  .gate-card input {
+    width: 100%; padding: 12px 14px; font-size: 16px;
+    border: 2px solid var(--border); border-radius: 12px;
+    margin-bottom: 14px; font-family: inherit; background: #fff;
+  }
+  .gate-card input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+  .gate-card button {
+    width: 100%; padding: 14px; font-size: 16px; font-weight: 700;
+    border: none; border-radius: 12px; background: var(--primary); color: #fff;
+    cursor: pointer; min-height: 48px;
+  }
+  .gate-card button:disabled { background: #94a3b8; cursor: not-allowed; }
+  .gate-card .restore-hint { margin-top: 12px; font-size: 13px; color: var(--muted); text-align: center; }
+  header {
+    flex: 0 0 auto; background: var(--card); border-bottom: 1px solid #e2e8f0;
+    padding: 8px 12px; display: flex; align-items: center; gap: 8px;
+  }
+  header h1 { font-size: 15px; margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .student-badge {
+    font-size: 12px; background: #eff6ff; color: var(--primary-dark);
+    padding: 3px 8px; border-radius: 999px; font-weight: 600;
+    white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tabs {
+    flex: 0 0 auto; display: flex; gap: 5px; padding: 6px 10px;
+    background: #e2e8f0; overflow-x: auto; white-space: nowrap;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    border: 1px solid #cbd5e1; background: #fff; color: #334155;
+    border-radius: 10px; padding: 8px 12px; font-size: 14px; font-weight: 700;
+    cursor: pointer; flex: 0 0 auto; min-width: 40px; min-height: 40px;
+  }
+  .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .tab-btn.finish { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .tab-btn.teacher { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+  .panels { flex: 1 1 auto; overflow: hidden; position: relative; }
+  .panel {
+    display: none; height: 100%; overflow-y: auto;
+    -webkit-overflow-scrolling: touch; padding: 12px 12px 24px;
+  }
+  .panel.active { display: block; }
+  .panel-inner { max-width: 980px; margin: 0 auto; }
+  h2 { font-size: 16px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid #e2e8f0; line-height: 1.3; }
+  .example {
+    background: #f8fafc; border-left: 3px solid #94a3b8;
+    padding: 6px 10px; border-radius: 6px; color: #475569;
+    margin-bottom: 8px; font-size: 14px;
+  }
+  .q {
+    margin-bottom: 10px; padding: 10px; border-radius: 10px;
+    background: #fbfdff; border: 1px solid #eef2f7;
+    transition: background .2s, border-color .2s;
+  }
+  .q-label { font-weight: 600; margin-bottom: 8px; font-size: 15px; line-height: 1.35; }
+  input[type="text"], select, textarea {
+    width: 100%; padding: 10px 12px; border: 2px solid var(--border);
+    border-radius: 10px; font-size: 16px; font-family: inherit; background: #fff; min-height: 44px;
+  }
+  input[type="text"]:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+  }
+  input:disabled, select:disabled, textarea:disabled {
+    background: #f1f5f9; color: #64748b; cursor: not-allowed;
+  }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 14px; border: 2px solid var(--border); border-radius: 10px;
+    background: #fff; cursor: pointer; user-select: none; font-size: 15px;
+    min-height: 44px; flex: 1 1 auto; min-width: 72px;
+  }
+  .opt input { accent-color: var(--primary); margin: 0; width: 18px; height: 18px; }
+  .opt.selected { border-color: var(--primary); background: #eff6ff; }
+  .q.fix {
+    border-color: var(--fix); background: var(--fix-bg);
+    box-shadow: 0 0 0 2px rgba(245,158,11,.2); position: relative;
+  }
+  .q.fix::before {
+    content: "✎"; position: absolute; top: 6px; right: 10px;
+    color: var(--fix); font-size: 18px;
+  }
+  .bank {
+    background: #eff6ff; border: 1px dashed #93c5fd; border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 10px; font-size: 14px; line-height: 1.6;
+  }
+  .pics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .pic-card {
+    border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px;
+    text-align: center; background: #fff;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .pic-emoji {
+    font-size: 34px; line-height: 1.1; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pic-svg { width: 62px; height: 46px; display: block; }
+  .pic-num { color: var(--muted); font-size: 13px; margin: 4px 0 6px; font-weight: 700; }
+  .pic-card .q { padding: 0; margin: 0; border: none; background: transparent; width: 100%; }
+  .reading-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 12px; align-items: start; }
+  .article {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 10px 12px; font-size: 15px;
+  }
+  .article p { margin: 0 0 8px; }
+  .dialogue-wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 12px; align-items: start; }
+  .dialogue-left {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px;
+  }
+  .dialogue-line { margin-bottom: 6px; font-size: 15px; line-height: 1.5; }
+  .dialogue-right {
+    background: #eff6ff; border: 1px dashed #93c5fd; border-radius: 10px;
+    padding: 10px 12px; font-size: 15px;
+  }
+  .phrase { margin-bottom: 6px; }
+  .q.inline {
+    display: inline-block; background: none; border: none; padding: 0;
+    margin: 0 4px 0 0; vertical-align: middle;
+  }
+  .q.inline input {
+    width: 52px; text-align: center; padding: 6px 4px; font-size: 16px;
+    min-height: 40px; display: inline-block; border-radius: 8px; border: 2px solid var(--border);
+  }
+  .word-count { font-size: 13px; color: var(--muted); margin-top: 6px; font-weight: 600; }
+  .word-count.ok { color: var(--ok); }
+  .word-count.bad { color: var(--warn); }
+  textarea { min-height: 120px; resize: vertical; }
+  .audio-box {
+    background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 10px; font-size: 14px;
+  }
+  .audio-box audio { width: 100%; margin-top: 6px; }
+  footer {
+    flex: 0 0 auto; background: var(--card); border-top: 1px solid #e2e8f0;
+    padding: 8px 12px; padding-bottom: calc(8px + var(--safe-bottom));
+    display: flex; align-items: center; gap: 8px;
+  }
+  footer .spacer { flex: 1; }
+  .status-mini { font-size: 13px; color: var(--muted); font-weight: 700; }
+  button {
+    border: none; border-radius: 10px; padding: 10px 14px; font-size: 15px;
+    font-weight: 700; cursor: pointer; font-family: inherit; min-height: 44px;
+  }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+  .btn-secondary { background: #e2e8f0; color: #0f172a; }
+  .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+  .btn-mail { background: #0f766e; color: #fff; }
+  .btn-mail:hover:not(:disabled) { background: #115e59; }
+  .btn-fix { background: var(--fix); color: #fff; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .result-box {
+    margin-top: 10px; padding: 12px 14px; border-radius: 12px;
+    background: #fff; border: 2px solid #bfdbfe;
+  }
+  .score-big { font-size: 22px; font-weight: 800; color: var(--primary-dark); }
+  .badge {
+    display: inline-block; padding: 3px 8px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; margin-left: 6px;
+  }
+  .badge.ok { background: #dcfce7; color: #166534; }
+  .badge.warn { background: #fef3c7; color: #92400e; }
+  .badge.fix { background: #fef3c7; color: #b45309; }
+  .manual-note { margin-top: 6px; font-size: 13px; color: #475569; line-height: 1.5; }
+  .banner {
+    background: #fffbeb; border: 2px solid var(--fix); border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 12px; font-size: 14px; color: #78350f;
+  }
+  .banner strong { color: #b45309; }
+  .banner.grade { background: #ecfdf5; border-color: var(--ok); color: #065f46; }
+  .banner.locked { background: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
+  .teacher-box {
+    background: #fff; border: 2px solid #7c3aed; border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 12px;
+  }
+  .teacher-box h3 { font-size: 15px; margin: 0 0 8px; color: #7c3aed; }
+  .review-item {
+    border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px;
+    margin-bottom: 6px; font-size: 14px; background: #fff;
+  }
+  .review-item.wrong { background: #fef2f2; border-color: #fca5a5; }
+  .review-item.ok { background: #f0fdf4; border-color: #86efac; }
+  .review-item.manual { background: #f8fafc; border-color: #cbd5e1; }
+  .review-item label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .review-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--fix); }
+  .review-answer { margin-top: 4px; font-size: 13px; color: #475569; }
+  .review-key { color: var(--ok); font-weight: 700; }
+  .email-status { margin-top: 8px; font-size: 13px; font-weight: 600; }
+  .email-status.ok { color: var(--ok); }
+  .email-status.err { color: var(--err); }
+
+  @media (max-width: 720px) {
+    .pics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .reading-grid { grid-template-columns: 1fr; }
+    .dialogue-wrap { grid-template-columns: 1fr; }
+    .opt { flex: 1 1 calc(50% - 4px); min-width: 0; }
+    header h1 { font-size: 14px; }
+    .student-badge { display: none; }
+  }
+  @media (max-width: 380px) {
+    .pics { grid-template-columns: 1fr; }
+    .opt { flex-basis: 100%; }
+  }
+  @media (max-width: 720px) {
+    input[type="text"], select, textarea { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="gate" id="startGate">
+  <div class="gate-card">
+    <h1>Eyes Open 1 — Unit 3 Test</h1>
+    <p>Enter your name to start. Your progress is saved automatically.</p>
+    <label for="gateName">Your name *</label>
+    <input type="text" id="gateName" placeholder="e.g. Ivan Petrov" autocomplete="name" autocapitalize="words">
+    <label for="gateClass">Class / Group (optional)</label>
+    <input type="text" id="gateClass" placeholder="e.g. 7A" autocomplete="off">
+    <button id="gateStart" disabled>Start test →</button>
+    <div class="restore-hint" id="restoreHint"></div>
+  </div>
+</div>
+
+<div class="app" id="app" style="display:none">
+
+  <header>
+    <h1>Eyes Open 1 — Unit 3</h1>
+    <span class="student-badge" id="studentBadge">—</span>
+  </header>
+
+  <nav class="tabs" id="tabBar" aria-label="Sections">
+    <button class="tab-btn active" data-tab="1">1</button>
+    <button class="tab-btn" data-tab="2">2</button>
+    <button class="tab-btn" data-tab="3">3</button>
+    <button class="tab-btn" data-tab="4">4</button>
+    <button class="tab-btn" data-tab="5">5</button>
+    <button class="tab-btn" data-tab="6">6</button>
+    <button class="tab-btn" data-tab="7">7</button>
+    <button class="tab-btn" data-tab="8">8</button>
+    <button class="tab-btn" data-tab="9">9</button>
+    <button class="tab-btn" data-tab="10">10</button>
+    <button class="tab-btn" data-tab="11">11</button>
+    <button class="tab-btn" data-tab="12">12</button>
+    <button class="tab-btn finish" data-tab="13">✓</button>
+  </nav>
+
+  <main class="panels" id="panels">
+
+    <!-- EX 1 -->
+    <section class="panel active" data-panel="1">
+      <div class="panel-inner">
+        <h2>1. Complete the sentences with can or can't.</h2>
+        <div class="example">0. <strong>Can</strong> you swim?</div>
+        <div class="q" data-qid="1.1" data-answer="can">
+          <div class="q-label">1. I ____ speak French. <span style="color:#16a34a">√</span></div>
+          <input type="text" placeholder="...">
+        </div>
+        <div class="q" data-qid="1.2" data-answer="can">
+          <div class="q-label">2. ____ I open the window?</div>
+          <input type="text" placeholder="...">
+        </div>
+        <div class="q" data-qid="1.3" data-answer="can't">
+          <div class="q-label">3. Simon ____ play the guitar. <span style="color:#dc2626">✗</span></div>
+          <input type="text" placeholder="...">
+        </div>
+        <div class="q" data-qid="1.4" data-answer="can">
+          <div class="q-label">4. We ____ go home now. <span style="color:#16a34a">√</span></div>
+          <input type="text" placeholder="...">
+        </div>
+        <div class="q" data-qid="1.5" data-answer="can't">
+          <div class="q-label">5. We ____ use mobile phones at my school. <span style="color:#dc2626">✗</span></div>
+          <input type="text" placeholder="...">
+        </div>
+      </div>
+    </section>
+
+    <!-- EX 2 -->
+    <section class="panel" data-panel="2">
+      <div class="panel-inner">
+        <h2>2. Underline the correct answer.</h2>
+        <div class="example">0. We've got some new classmates at school, and I really like it / <strong>them</strong>.</div>
+        <div class="q" data-qid="2.1" data-answer="us">
+          <div class="q-label">1. We really like our French teacher, and I think she likes them / us, too.</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex2_1" value="them"> them</label>
+            <label class="opt"><input type="radio" name="ex2_1" value="us"> us</label>
+          </div>
+        </div>
+        <div class="q" data-qid="2.2" data-answer="me">
+          <div class="q-label">2. Do you want to come and play tennis with her / me after school?</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex2_2" value="her"> her</label>
+            <label class="opt"><input type="radio" name="ex2_2" value="me"> me</label>
+          </div>
+        </div>
+        <div class="q" data-qid="2.3" data-answer="him">
+          <div class="q-label">3. Our English teacher, Mr Jones, is brilliant. I like him / us!</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex2_3" value="him"> him</label>
+            <label class="opt"><input type="radio" name="ex2_3" value="us"> us</label>
+          </div>
+        </div>
+        <div class="q" data-qid="2.4" data-answer="them">
+          <div class="q-label">4. Sam and Tom are our new football teammates. Do you know him / them?</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex2_4" value="him"> him</label>
+            <label class="opt"><input type="radio" name="ex2_4" value="them"> them</label>
+          </div>
+        </div>
+        <div class="q" data-qid="2.5" data-answer="it">
+          <div class="q-label">5. I have English on Tuesday and Friday. I really like studying it / them.</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex2_5" value="it"> it</label>
+            <label class="opt"><input type="radio" name="ex2_5" value="them"> them</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EX 3 -->
+    <section class="panel" data-panel="3">
+      <div class="panel-inner">
+        <h2>3. Complete the sentences with the correct form of the verbs in the box.</h2>
+        <div class="bank"><strong>have · do · play · study · go · listen</strong></div>
+        <div class="example">0. Sarah likes <strong>listening</strong> to music.</div>
+        <div class="q" data-qid="3.1" data-answer="playing">
+          <div class="q-label">1. Do you like ____ tennis?</div>
+          <input type="text" placeholder="...">
+        </div>
+        <div class="q" data-qid="3.2" data-answer="studying">
+          <div class="q-label">2. I don't like ____ in the library.</div>
+          <input type="text" placeholder="...">
+        </div>
+        <div class="q" data-qid="3.3" data-answer="going">
+          <div class="q-label">3. Jack loves ____ swimming in the pool.</div>
+          <input type="text" placeholder="...">
+        </div>
+        <div class="q" data-qid="3.4" data-answer="doing">
+          <div class="q-label">4. Sam doesn't mind ____ his homework in the evenings.</div>
+          <input type="text" placeholder="...">
+        </div>
+        <div class="q" data-qid="3.5" data-answer="having">
+          <div class="q-label">5. I hate ____ art lessons after school.</div>
+          <input type="text" placeholder="...">
+        </div>
+      </div>
+    </section>
+
+    <!-- EX 4 -->
+    <section class="panel" data-panel="4">
+      <div class="panel-inner">
+        <h2>4. Choose the correct answer: a, b or c.</h2>
+        <div class="example">0. Can you ____ a bike? &nbsp; a to ride &nbsp; b riding &nbsp; <strong>c ride</strong></div>
+        <div class="q" data-qid="4.1" data-answer="a">
+          <div class="q-label">1. Maria ____ do her homework today because she does drama after school.</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex4_1" value="a"> a can't</label>
+            <label class="opt"><input type="radio" name="ex4_1" value="b"> b isn't</label>
+            <label class="opt"><input type="radio" name="ex4_1" value="c"> c doesn't</label>
+          </div>
+        </div>
+        <div class="q" data-qid="4.2" data-answer="b">
+          <div class="q-label">2. I love ____ tennis with my friends. It's great!</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex4_2" value="a"> a to play</label>
+            <label class="opt"><input type="radio" name="ex4_2" value="b"> b playing</label>
+            <label class="opt"><input type="radio" name="ex4_2" value="c"> c play</label>
+          </div>
+        </div>
+        <div class="q" data-qid="4.3" data-answer="b">
+          <div class="q-label">3. Maria goes to my school. She's my best friend and I really like ____.</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex4_3" value="a"> a me</label>
+            <label class="opt"><input type="radio" name="ex4_3" value="b"> b her</label>
+            <label class="opt"><input type="radio" name="ex4_3" value="c"> c him</label>
+          </div>
+        </div>
+        <div class="q" data-qid="4.4" data-answer="a">
+          <div class="q-label">4. I don't like studying English, but Lucy really loves ____.</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex4_4" value="a"> a it</label>
+            <label class="opt"><input type="radio" name="ex4_4" value="b"> b them</label>
+            <label class="opt"><input type="radio" name="ex4_4" value="c"> c her</label>
+          </div>
+        </div>
+        <div class="q" data-qid="4.5" data-answer="c">
+          <div class="q-label">5. My brother ____ doing football training. He says it's boring!</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex4_5" value="a"> a loves</label>
+            <label class="opt"><input type="radio" name="ex4_5" value="b"> b doesn't mind</label>
+            <label class="opt"><input type="radio" name="ex4_5" value="c"> c hates</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EX 5 -->
+    <section class="panel" data-panel="5">
+      <div class="panel-inner">
+        <h2>5. Label the pictures.</h2>
+        <div class="bank"><strong>IT room · library · sports hall · playing field · science lab · canteen</strong></div>
+        <div class="example">0. <strong>IT room</strong></div>
+        <div class="pics">
+          <div class="pic-card">
+            <div class="pic-emoji">📚</div>
+            <div class="pic-num">1</div>
+            <div class="q" data-qid="5.1" data-answer="library">
+              <input type="text" placeholder="...">
+            </div>
+          </div>
+          <div class="pic-card">
+            <div class="pic-emoji">🏀</div>
+            <div class="pic-num">2</div>
+            <div class="q" data-qid="5.2" data-answer="sports hall">
+              <input type="text" placeholder="...">
+            </div>
+          </div>
+          <div class="pic-card">
+            <div class="pic-emoji">🍽️</div>
+            <div class="pic-num">3</div>
+            <div class="q" data-qid="5.3" data-answer="canteen">
+              <input type="text" placeholder="...">
+            </div>
+          </div>
+          <div class="pic-card">
+            <div class="pic-emoji">
+              <svg class="pic-svg" viewBox="0 0 80 60" role="img" aria-label="Outdoor playing field with tree, sun and ball">
+                <rect x="0" y="0" width="80" height="38" rx="6" fill="#e0f2fe"/>
+                <circle cx="66" cy="13" r="6" fill="#facc15"/>
+                <g stroke="#facc15" stroke-width="2" stroke-linecap="round">
+                  <line x1="66" y1="3" x2="66" y2="5"/>
+                  <line x1="76" y1="13" x2="74" y2="13"/>
+                  <line x1="73" y1="6" x2="71.6" y2="7.4"/>
+                  <line x1="59" y1="6" x2="60.4" y2="7.4"/>
+                  <line x1="56" y1="13" x2="58" y2="13"/>
+                </g>
+                <rect x="14" y="24" width="4" height="16" rx="1" fill="#8b5a2b"/>
+                <circle cx="16" cy="20" r="8" fill="#22c55e"/>
+                <circle cx="10.5" cy="23" r="5.5" fill="#16a34a"/>
+                <circle cx="21.5" cy="23" r="5.5" fill="#16a34a"/>
+                <rect x="0" y="34" width="80" height="26" rx="6" fill="#86efac"/>
+                <rect x="0" y="38" width="80" height="22" rx="5" fill="#4ade80"/>
+                <rect x="8" y="42" width="64" height="16" rx="2" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.9"/>
+                <line x1="40" y1="42" x2="40" y2="58" stroke="#ffffff" stroke-width="1.4" opacity="0.9"/>
+                <circle cx="40" cy="50" r="4" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.9"/>
+                <rect x="60" y="44" width="10" height="7" fill="none" stroke="#ffffff" stroke-width="1.4"/>
+                <circle cx="22" cy="51" r="4.2" fill="#ffffff" stroke="#1e293b" stroke-width="1"/>
+                <path d="M22 47.5 L24 49.5 L23 52 L21 52 L20 49.5 Z" fill="#1e293b"/>
+              </svg>
+            </div>
+            <div class="pic-num">4</div>
+            <div class="q" data-qid="5.4" data-answer="playing field">
+              <input type="text" placeholder="...">
+            </div>
+          </div>
+          <div class="pic-card">
+            <div class="pic-emoji">🔬</div>
+            <div class="pic-num">5</div>
+            <div class="q" data-qid="5.5" data-answer="science lab">
+              <input type="text" placeholder="...">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EX 6 -->
+    <section class="panel" data-panel="6">
+      <div class="panel-inner">
+        <h2>6. Match the descriptions (1–5) with the places in school (a–g).</h2>
+        <div class="bank">
+          <strong>a</strong> main hall · <strong>b</strong> playing field · <strong>c</strong> classroom ·
+          <strong>d</strong> IT room · <strong>e</strong> library · <strong>f</strong> science lab ·
+          <strong>g</strong> canteen
+        </div>
+        <div class="example">0. You can use computers here. — <strong>d</strong></div>
+        <div class="q" data-qid="6.1" data-answer="g">
+          <div class="q-label">1. You can have your lunch here.</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex6_1" value="a"> a</label>
+            <label class="opt"><input type="radio" name="ex6_1" value="b"> b</label>
+            <label class="opt"><input type="radio" name="ex6_1" value="c"> c</label>
+            <label class="opt"><input type="radio" name="ex6_1" value="d"> d</label>
+            <label class="opt"><input type="radio" name="ex6_1" value="e"> e</label>
+            <label class="opt"><input type="radio" name="ex6_1" value="f"> f</label>
+            <label class="opt"><input type="radio" name="ex6_1" value="g"> g</label>
+          </div>
+        </div>
+        <div class="q" data-qid="6.2" data-answer="b">
+          <div class="q-label">2. You can do sports here.</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex6_2" value="a"> a</label>
+            <label class="opt"><input type="radio" name="ex6_2" value="b"> b</label>
+            <label class="opt"><input type="radio" name="ex6_2" value="c"> c</label>
+            <label class="opt"><input type="radio" name="ex6_2" value="d"> d</label>
+            <label class="opt"><input type="radio" name="ex6_2" value="e"> e</label>
+            <label class="opt"><input type="radio" name="ex6_2" value="f"> f</label>
+            <label class="opt"><input type="radio" name="ex6_2" value="g"> g</label>
+          </div>
+        </div>
+        <div class="q" data-qid="6.3" data-answer="f">
+          <div class="q-label">3. You can do experiments here with your teacher.</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex6_3" value="a"> a</label>
+            <label class="opt"><input type="radio" name="ex6_3" value="b"> b</label>
+            <label class="opt"><input type="radio" name="ex6_3" value="c"> c</label>
+            <label class="opt"><input type="radio" name="ex6_3" value="d"> d</label>
+            <label class="opt"><input type="radio" name="ex6_3" value="e"> e</label>
+            <label class="opt"><input type="radio" name="ex6_3" value="f"> f</label>
+            <label class="opt"><input type="radio" name="ex6_3" value="g"> g</label>
+          </div>
+        </div>
+        <div class="q" data-qid="6.4" data-answer="e">
+          <div class="q-label">4. You can read and do your homework here.</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex6_4" value="a"> a</label>
+            <label class="opt"><input type="radio" name="ex6_4" value="b"> b</label>
+            <label class="opt"><input type="radio" name="ex6_4" value="c"> c</label>
+            <label class="opt"><input type="radio" name="ex6_4" value="d"> d</label>
+            <label class="opt"><input type="radio" name="ex6_4" value="e"> e</label>
+            <label class="opt"><input type="radio" name="ex6_4" value="f"> f</label>
+            <label class="opt"><input type="radio" name="ex6_4" value="g"> g</label>
+          </div>
+        </div>
+        <div class="q" data-qid="6.5" data-answer="c">
+          <div class="q-label">5. You have a lot of your lessons here.</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex6_5" value="a"> a</label>
+            <label class="opt"><input type="radio" name="ex6_5" value="b"> b</label>
+            <label class="opt"><input type="radio" name="ex6_5" value="c"> c</label>
+            <label class="opt"><input type="radio" name="ex6_5" value="d"> d</label>
+            <label class="opt"><input type="radio" name="ex6_5" value="e"> e</label>
+            <label class="opt"><input type="radio" name="ex6_5" value="f"> f</label>
+            <label class="opt"><input type="radio" name="ex6_5" value="g"> g</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EX 7 -->
+    <section class="panel" data-panel="7">
+      <div class="panel-inner">
+        <h2>7. Complete the words about school subjects.</h2>
+        <div class="example">0. You need a computer to study this subject. — <strong>ICT</strong></div>
+        <div class="q" data-qid="7.1" data-answer="french">
+          <div class="q-label">1. You can speak to people in France in this language. <strong>F</strong> ____</div>
+          <input type="text" placeholder="...">
+        </div>
+        <div class="q" data-qid="7.2" data-answer="geography">
+          <div class="q-label">2. This subject is about different countries. <strong>G</strong> ____</div>
+          <input type="text" placeholder="...">
+        </div>
+        <div class="q" data-qid="7.3" data-answer="science">
+          <div class="q-label">3. You study this subject in a lab. <strong>S</strong> ____</div>
+          <input type="text" placeholder="...">
+        </div>
+        <div class="q" data-qid="7.4" data-answer="english">
+          <div class="q-label">4. People in the UK speak this language. <strong>E</strong> ____</div>
+          <input type="text" placeholder="...">
+        </div>
+        <div class="q" data-qid="7.5" data-answer="maths">
+          <div class="q-label">5. This subject is all about numbers. <strong>M</strong> ____</div>
+          <input type="text" placeholder="...">
+        </div>
+      </div>
+    </section>
+
+    <!-- EX 8 -->
+    <section class="panel" data-panel="8">
+      <div class="panel-inner">
+        <h2>8. Choose the correct answer: a, b or c.</h2>
+        <div class="example">0. We use computers in the ____. &nbsp; a main hall &nbsp; b canteen &nbsp; <strong>c IT room</strong></div>
+        <div class="q" data-qid="8.1" data-answer="c">
+          <div class="q-label">1. We have ____ in the sports hall on Fridays.</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex8_1" value="a"> a Maths</label>
+            <label class="opt"><input type="radio" name="ex8_1" value="b"> b Science</label>
+            <label class="opt"><input type="radio" name="ex8_1" value="c"> c PE</label>
+          </div>
+        </div>
+        <div class="q" data-qid="8.2" data-answer="b">
+          <div class="q-label">2. I'm really ____ at singing!</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex8_2" value="a"> a boring</label>
+            <label class="opt"><input type="radio" name="ex8_2" value="b"> b terrible</label>
+            <label class="opt"><input type="radio" name="ex8_2" value="c"> c slow</label>
+          </div>
+        </div>
+        <div class="q" data-qid="8.3" data-answer="b">
+          <div class="q-label">3. I play football in the school team, and I ____ with them on Fridays.</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex8_3" value="a"> a practice</label>
+            <label class="opt"><input type="radio" name="ex8_3" value="b"> b train</label>
+            <label class="opt"><input type="radio" name="ex8_3" value="c"> c study</label>
+          </div>
+        </div>
+        <div class="q" data-qid="8.4" data-answer="c">
+          <div class="q-label">4. We always meet in the school ____ to have lunch.</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex8_4" value="a"> a playing field</label>
+            <label class="opt"><input type="radio" name="ex8_4" value="b"> b library</label>
+            <label class="opt"><input type="radio" name="ex8_4" value="c"> c canteen</label>
+          </div>
+        </div>
+        <div class="q" data-qid="8.5" data-answer="a">
+          <div class="q-label">5. I love studying History. It's really ____.</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex8_5" value="a"> a interesting</label>
+            <label class="opt"><input type="radio" name="ex8_5" value="b"> b fast</label>
+            <label class="opt"><input type="radio" name="ex8_5" value="c"> c terrible</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EX 9 -->
+    <section class="panel" data-panel="9">
+      <div class="panel-inner">
+        <h2>9. Complete the conversation between Jack and his mum. Choose the correct answers (a–f).</h2>
+        <div class="dialogue-wrap">
+          <div class="dialogue-left">
+            <div class="dialogue-line"><strong>Mum:</strong> Hi, Jack.</div>
+            <div class="dialogue-line"><strong>Jack:</strong> 0 e</div>
+            <div class="dialogue-line"><strong>Mum:</strong> No, I'm not.</div>
+            <div class="dialogue-line">
+              <strong>Jack:</strong>
+              <span class="q inline" data-qid="9.1" data-answer="b">
+                <input type="text" maxlength="1">
+              </span>
+            </div>
+            <div class="dialogue-line"><strong>Mum:</strong> No, Jack, I'm afraid you can't. Sorry!</div>
+            <div class="dialogue-line">
+              <strong>Jack:</strong>
+              <span class="q inline" data-qid="9.2" data-answer="c">
+                <input type="text" maxlength="1">
+              </span>
+            </div>
+            <div class="dialogue-line"><strong>Mum:</strong> Because your grandparents are here on Friday.</div>
+            <div class="dialogue-line">
+              <strong>Jack:</strong>
+              <span class="q inline" data-qid="9.3" data-answer="a">
+                <input type="text" maxlength="1">
+              </span>
+            </div>
+            <div class="dialogue-line"><strong>Mum:</strong> Yes, Jack, you can.</div>
+            <div class="dialogue-line">
+              <strong>Jack:</strong>
+              <span class="q inline" data-qid="9.4" data-answer="d">
+                <input type="text" maxlength="1">
+              </span>
+            </div>
+            <div class="dialogue-line"><strong>Mum:</strong> What time is the film?</div>
+            <div class="dialogue-line">
+              <strong>Jack:</strong>
+              <span class="q inline" data-qid="9.5" data-answer="f">
+                <input type="text" maxlength="1">
+              </span>
+            </div>
+            <div class="dialogue-line"><strong>Mum:</strong> OK. We can have dinner at 7 pm.</div>
+          </div>
+          <div class="dialogue-right">
+            <div class="phrase"><strong>a</strong> Can I go on Saturday then?</div>
+            <div class="phrase"><strong>b</strong> Mum, can I go to the cinema on Friday?</div>
+            <div class="phrase"><strong>c</strong> Why not?</div>
+            <div class="phrase"><strong>d</strong> Great, thanks!</div>
+            <div class="phrase"><strong>e</strong> Hi, Mum. Are you busy?</div>
+            <div class="phrase"><strong>f</strong> It's at 4 in the afternoon.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EX 10 -->
+    <section class="panel" data-panel="10">
+      <div class="panel-inner">
+        <h2>10. Listening. Choose the correct answer: a, b or c.</h2>
+        <div class="audio-box" id="audioBox" style="display:none">
+          <audio id="audioPlayer" controls style="width:100%"></audio>
+        </div>
+        <div class="example">0. Which subject does Jenny really like? — <strong>c English</strong></div>
+        <div class="q" data-qid="10.1" data-answer="b" data-points="3">
+          <div class="q-label">1. Simon says his PE teacher is</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex10_1" value="a"> a interesting.</label>
+            <label class="opt"><input type="radio" name="ex10_1" value="b"> b great.</label>
+            <label class="opt"><input type="radio" name="ex10_1" value="c"> c fast.</label>
+          </div>
+        </div>
+        <div class="q" data-qid="10.2" data-answer="b" data-points="3">
+          <div class="q-label">2. Marta doesn't like studying</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex10_2" value="a"> a History.</label>
+            <label class="opt"><input type="radio" name="ex10_2" value="b"> b English.</label>
+            <label class="opt"><input type="radio" name="ex10_2" value="c"> c ICT.</label>
+          </div>
+        </div>
+        <div class="q" data-qid="10.3" data-answer="c" data-points="3">
+          <div class="q-label">3. Ben says his Geography class is</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex10_3" value="a"> a boring.</label>
+            <label class="opt"><input type="radio" name="ex10_3" value="b"> b slow.</label>
+            <label class="opt"><input type="radio" name="ex10_3" value="c"> c interesting.</label>
+          </div>
+        </div>
+        <div class="q" data-qid="10.4" data-answer="a" data-points="3">
+          <div class="q-label">4. What doesn't Angeline like about her Maths class?</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex10_4" value="a"> a the room</label>
+            <label class="opt"><input type="radio" name="ex10_4" value="b"> b her classmates</label>
+            <label class="opt"><input type="radio" name="ex10_4" value="c"> c the subject</label>
+          </div>
+        </div>
+        <div class="q" data-qid="10.5" data-answer="c" data-points="3">
+          <div class="q-label">5. Carl has his PE class</div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="ex10_5" value="a"> a after lunch.</label>
+            <label class="opt"><input type="radio" name="ex10_5" value="b"> b in the main hall.</label>
+            <label class="opt"><input type="radio" name="ex10_5" value="c"> c with a new sports teacher.</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EX 11 -->
+    <section class="panel" data-panel="11">
+      <div class="panel-inner">
+        <h2>11. Read the article. Are the sentences True (T) or False (F)?</h2>
+        <div class="reading-grid">
+          <div class="article">
+            <p><strong>MY SCHOOL</strong></p>
+            <p>My name's Ben. I'm 11, and I go to a big school near my home. This is my first year, so everything is still quite new. I'm in Class 3A, and I've got 29 classmates! They're all very friendly, but my best friend is Adam. We meet in the main hall before lessons start, and the head teacher talks to us for 15 minutes. Then we go to our classroom with our class teacher. We have lessons from 9 to 12.30, and then we have lunch. I usually sit in the canteen with my friends and eat my sandwiches. My dad prepares them for me every morning. I don't eat the school lunches because they're not very good. We have three lessons in the afternoon from 1.30, and then sometimes we do sport. Our teachers give us homework every day – I don't really mind doing homework, and I love ICT because I like studying on my computer.</p>
+          </div>
+          <div>
+            <div class="example">0. Ben's school is quite small. — <strong>F</strong></div>
+            <div class="q" data-qid="11.1" data-answer="T" data-points="3">
+              <div class="q-label">1. Ben is a new student.</div>
+              <div class="opts">
+                <label class="opt"><input type="radio" name="ex11_1" value="T"> True</label>
+                <label class="opt"><input type="radio" name="ex11_1" value="F"> False</label>
+              </div>
+            </div>
+            <div class="q" data-qid="11.2" data-answer="F" data-points="3">
+              <div class="q-label">2. There are 29 students in Ben's class.</div>
+              <div class="opts">
+                <label class="opt"><input type="radio" name="ex11_2" value="T"> True</label>
+                <label class="opt"><input type="radio" name="ex11_2" value="F"> False</label>
+              </div>
+            </div>
+            <div class="q" data-qid="11.3" data-answer="T" data-points="3">
+              <div class="q-label">3. The head teacher talks to them in the main hall.</div>
+              <div class="opts">
+                <label class="opt"><input type="radio" name="ex11_3" value="T"> True</label>
+                <label class="opt"><input type="radio" name="ex11_3" value="F"> False</label>
+              </div>
+            </div>
+            <div class="q" data-qid="11.4" data-answer="T" data-points="3">
+              <div class="q-label">4. Ben brings his own lunch to school.</div>
+              <div class="opts">
+                <label class="opt"><input type="radio" name="ex11_4" value="T"> True</label>
+                <label class="opt"><input type="radio" name="ex11_4" value="F"> False</label>
+              </div>
+            </div>
+            <div class="q" data-qid="11.5" data-answer="F" data-points="3">
+              <div class="q-label">5. Ben does sport every day.</div>
+              <div class="opts">
+                <label class="opt"><input type="radio" name="ex11_5" value="T"> True</label>
+                <label class="opt"><input type="radio" name="ex11_5" value="F"> False</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EX 12 -->
+    <section class="panel" data-panel="12">
+      <div class="panel-inner">
+        <h2>12. Writing. Write about your school (25–35 words).</h2>
+        <div class="bank">
+          Where is your school? · How many classmates do you have? · What subjects do you study? · What subjects do you like? · What sports do you do at school?
+        </div>
+        <textarea id="writingArea" rows="5" placeholder="Write 25–35 words..."></textarea>
+        <div class="word-count" id="wordCount">Words: 0 / 25–35</div>
+      </div>
+    </section>
+
+    <!-- RESULT / SUBMIT -->
+    <section class="panel" data-panel="13">
+      <div class="panel-inner">
+        <h2>Test Results</h2>
+        <div class="actions">
+          <button class="btn-primary" id="checkBtn">✓ Check test</button>
+          <button class="btn-secondary" id="reviewAgainBtn">✎ Review & fix (1 time)</button>
+          <button class="btn-mail" id="mailBtn">✉ Submit final result to teacher</button>
+          <button class="btn-secondary" id="copyBtn">Copy report</button>
+          <button class="btn-secondary" id="downloadBtn">Download .txt</button>
+        </div>
+        <div class="result-box" id="resultBox">
+          <div class="score-big" id="scoreLine">Not checked yet</div>
+          <div id="sectionBreakdown" style="margin-top:6px;font-size:14px;"></div>
+          <div class="manual-note" id="manualNote"></div>
+          <div class="manual-note" id="writingPreview"></div>
+          <div class="email-status" id="emailStatus"></div>
+        </div>
+
+        <div id="correctionBox" style="display:none; margin-top:12px;">
+          <div class="banner" id="correctionBanner"></div>
+          <textarea id="returnCodeInput" placeholder="Paste teacher's return code here (only once)..." rows="3" style="margin-top:8px;"></textarea>
+          <div class="actions">
+            <button class="btn-primary" id="loadReturnBtn">Load corrections (1 time)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEACHER MODE PANEL -->
+    <section class="panel" data-panel="teacher" id="teacherPanel">
+      <div class="panel-inner">
+        <div class="teacher-box">
+          <h3>1. Paste student's submission code</h3>
+          <textarea id="submissionCodeInput" rows="4" placeholder="Paste the code the student sent you..."></textarea>
+          <div class="actions">
+            <button class="btn-primary" id="parseSubmissionBtn">Parse submission</button>
+          </div>
+        </div>
+        <div id="reviewArea" style="display:none">
+          <div class="teacher-box">
+            <h3>2. Review answers</h3>
+            <div id="reviewStudentInfo" style="margin-bottom:10px;font-size:14px;"></div>
+            <div id="reviewList"></div>
+          </div>
+          <div class="teacher-box">
+            <h3>3. Grade & feedback</h3>
+            <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;">Preliminary grade (optional)</label>
+            <input type="text" id="teacherGradeInput" placeholder="e.g. 8/10 or 78%" style="margin-bottom:10px;">
+            <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;">Feedback for student (optional)</label>
+            <textarea id="teacherFeedbackInput" rows="3" placeholder="e.g. Fix exercises 3 and 5."></textarea>
+          </div>
+          <div class="teacher-box">
+            <h3>4. Generate return code (only if correction not yet used)</h3>
+            <div class="actions">
+              <button class="btn-fix" id="genReturnBtn">Generate return code</button>
+            </div>
+            <textarea id="returnCodeOutput" rows="3" style="margin-top:8px;" readonly></textarea>
+            <div class="actions">
+              <button class="btn-secondary" id="copyReturnBtn">Copy return code</button>
+            </div>
+            <div style="margin-top:8px;font-size:13px;color:#475569;">
+              Send this code to the student. The student can use corrections only ONCE.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <button class="btn-secondary" id="prevBtn">← Prev</button>
+    <button class="btn-secondary" id="nextBtn">Next →</button>
+    <div class="spacer"></div>
+    <span class="status-mini" id="statusMini">1 / 12</span>
+    <button class="btn-primary" id="finishBtn">Check</button>
+  </footer>
+
+</div>
+
+<!-- Скрытая iframe и настоящая форма FormSubmit (точно по инструкции) -->
+<iframe name="fs_iframe" id="fs_iframe" style="display:none;"></iframe>
+<form id="fsForm" action="https://formsubmit.co/teacher@example.com" method="POST" target="fs_iframe" style="display:none;">
+  <input type="hidden" name="_subject" id="fsSubject" value="Eyes Open 1 Unit 3">
+  <input type="hidden" name="_captcha" value="false">
+  <input type="hidden" name="_template" value="table">
+</form>
+
+<script>
+/* =========================================================
+   CONFIG — ВСТАВЬТЕ ВАШУ ПОЧТУ СЮДА!
+   ========================================================= */
+const CONFIG = {
+  teacherEmail: "valentinaperry96@gmail.com", // <-- ЗАМЕНИТЕ НА ВАШУ ПОЧТУ (например: anna@gmail.com)
+  subjectPrefix: "Eyes Open 1 Unit 3 — Test Result",
+  audioUrl: "",
+  maxCorrections: 1
+};
+
+/* Обновляем action скрытой формы под email из CONFIG */
+function syncFormAction() {
+  const form = document.getElementById('fsForm');
+  if (CONFIG.teacherEmail && CONFIG.teacherEmail.includes('@')) {
+    form.action = `https://formsubmit.co/${encodeURIComponent(CONFIG.teacherEmail)}`;
+  }
+}
+syncFormAction();
+
+if (CONFIG.audioUrl) {
+  const player = document.getElementById("audioPlayer");
+  const box = document.getElementById("audioBox");
+  player.src = CONFIG.audioUrl;
+  box.style.display = "block";
+}
+
+let state = {
+  studentName: '',
+  studentClass: '',
+  attemptId: '',
+  attemptNumber: 1,
+  corrections: [],
+  correctionMode: false,
+  correctionsUsed: 0,
+  finalLocked: false,
+  teacherGrade: '',
+  teacherFeedback: '',
+  submitted: false
+};
+
+let lastReport = null;
+let isTeacherMode = new URLSearchParams(location.search).has('teacher');
+
+function $(s, root=document) { return root.querySelector(s); }
+function $$(s, root=document) { return Array.from(root.querySelectorAll(s)); }
+function norm(s) {
+  return String(s || "").toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, " ").trim();
+}
+function isCorrect(user, key) {
+  const u = norm(user), k = norm(key);
+  if (k === "can't") return u === "can't" || u === "cannot" || u === "cant";
+  if (k === "maths") return u === "maths" || u === "math";
+  return u === k;
+}
+function escHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function genAttemptId() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random()*chars.length)];
+  return out;
+}
+function b64encode(str) { return btoa(unescape(encodeURIComponent(str))); }
+function b64decode(str) { return decodeURIComponent(escape(atob(str))); }
+function storageKey(name) {
+  return 'u3_' + name.toLowerCase().replace(/\s+/g, '_');
+}
+function countWords(str) {
+  const t = (str || '').trim();
+  return t ? t.split(/\s+/).length : 0;
+}
+
+function getQEl(qid) { return document.querySelector(`.q[data-qid="${qid}"]`); }
+function getQValue(qid) {
+  const el = getQEl(qid);
+  if (!el) return '';
+  const inp = el.querySelector('input[type="text"]');
+  if (inp) return inp.value;
+  const radios = el.querySelectorAll('input[type="radio"]');
+  if (radios.length) {
+    const c = el.querySelector('input[type="radio"]:checked');
+    return c ? c.value : '';
+  }
+  return '';
+}
+function setQValue(qid, val) {
+  const el = getQEl(qid);
+  if (!el) return;
+  const inp = el.querySelector('input[type="text"]');
+  if (inp) { inp.value = val || ''; return; }
+  const radios = el.querySelectorAll('input[type="radio"]');
+  radios.forEach(r => { r.checked = (r.value === val); });
+}
+function getAllAnswers() {
+  const out = {};
+  $$('.q[data-qid]').forEach(q => { out[q.dataset.qid] = getQValue(q.dataset.qid); });
+  return out;
+}
+function restoreAnswers(answers) {
+  if (!answers) return;
+  Object.entries(answers).forEach(([qid, val]) => setQValue(qid, val));
+}
+function setAllInputsDisabled(disabled) {
+  $$('.q[data-qid]').forEach(q => {
+    const inp = q.querySelector('input[type="text"]');
+    const radios = q.querySelectorAll('input[type="radio"]');
+    if (inp) inp.disabled = disabled;
+    radios.forEach(r => r.disabled = disabled);
+  });
+  const wa = $('#writingArea');
+  if (wa) wa.disabled = disabled;
+}
+
+function saveProgress() {
+  if (!state.studentName) return;
+  try {
+    const data = {
+      ...state,
+      answers: getAllAnswers(),
+      writing: ($('#writingArea') || {}).value || ''
+    };
+    localStorage.setItem(storageKey(state.studentName), JSON.stringify(data));
+  } catch (e) {}
+}
+function loadProgress(name) {
+  try {
+    const raw = localStorage.getItem(storageKey(name));
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+/* START GATE */
+const gateName = $('#gateName');
+const gateClass = $('#gateClass');
+const gateStart = $('#gateStart');
+const startGate = $('#startGate');
+
+function checkGate() {
+  gateStart.disabled = !gateName.value.trim();
+  const name = gateName.value.trim();
+  if (name) {
+    const saved = loadProgress(name);
+    if (saved) {
+      const hint = $('#restoreHint');
+      hint.innerHTML = `Found saved progress for <b>${escHtml(name)}</b> (attempt ${saved.attemptNumber || 1}). <a href="#" id="restoreLink" style="color:#2563eb;font-weight:700;">Restore</a>`;
+      $('#restoreLink').onclick = (e) => { e.preventDefault(); startFromSaved(saved); };
+    } else {
+      $('#restoreHint').textContent = '';
+    }
+  }
+}
+gateName.addEventListener('input', checkGate);
+
+function startFresh() {
+  const name = gateName.value.trim();
+  if (!name) return;
+  state = {
+    studentName: name,
+    studentClass: gateClass.value.trim(),
+    attemptId: genAttemptId(),
+    attemptNumber: 1,
+    corrections: [],
+    correctionMode: false,
+    correctionsUsed: 0,
+    finalLocked: false,
+    teacherGrade: '',
+    teacherFeedback: '',
+    submitted: false
+  };
+  enterApp();
+}
+function startFromSaved(saved) {
+  state = {
+    studentName: saved.studentName,
+    studentClass: saved.studentClass || '',
+    attemptId: saved.attemptId || genAttemptId(),
+    attemptNumber: saved.attemptNumber || 1,
+    corrections: saved.corrections || [],
+    correctionMode: saved.correctionMode || false,
+    correctionsUsed: saved.correctionsUsed || 0,
+    finalLocked: saved.finalLocked || false,
+    teacherGrade: saved.teacherGrade || '',
+    teacherFeedback: saved.teacherFeedback || '',
+    submitted: saved.submitted || false
+  };
+  enterApp();
+  if (saved.answers) restoreAnswers(saved.answers);
+  if (saved.writing && $('#writingArea')) $('#writingArea').value = saved.writing;
+  if (state.correctionMode) applyCorrectionMode();
+  if (state.finalLocked) {
+    setAllInputsDisabled(true);
+    updateLockedUI();
+  }
+  updateWordCount();
+}
+
+function enterApp() {
+  startGate.classList.add('hidden');
+  $('#app').style.display = '';
+  $('#studentBadge').textContent = state.studentName + ' · Attempt ' + state.attemptNumber;
+  if (state.correctionMode || state.finalLocked) showCorrectionBanner();
+  saveProgress();
+  showTab(1);
+}
+gateStart.addEventListener('click', startFresh);
+
+/* TABS */
+const tabButtons = $$('.tab-btn');
+const panels = $$('.panel');
+let currentTab = 1;
+
+if (isTeacherMode) {
+  const tb = document.createElement('button');
+  tb.className = 'tab-btn teacher';
+  tb.dataset.tab = 'teacher';
+  tb.textContent = 'T';
+  $('#tabBar').appendChild(tb);
+  tabButtons.push(tb);
+}
+
+function showTab(n) {
+  currentTab = n;
+  tabButtons.forEach(b => {
+    const t = b.dataset.tab;
+    b.classList.toggle('active', String(t) === String(n));
+    if (String(t) === String(n)) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  });
+  panels.forEach(p => {
+    p.classList.toggle('active', p.dataset.panel === String(n));
+    p.scrollTop = 0;
+  });
+  const idx = tabButtons.findIndex(b => String(b.dataset.tab) === String(n));
+  $('#statusMini').textContent = `${idx + 1} / ${tabButtons.length}`;
+}
+
+tabButtons.forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+$('#prevBtn').addEventListener('click', () => {
+  const idx = tabButtons.findIndex(b => String(b.dataset.tab) === String(currentTab));
+  if (idx > 0) showTab(tabButtons[idx - 1].dataset.tab);
+});
+$('#nextBtn').addEventListener('click', () => {
+  const idx = tabButtons.findIndex(b => String(b.dataset.tab) === String(currentTab));
+  if (idx < tabButtons.length - 1) showTab(tabButtons[idx + 1].dataset.tab);
+});
+$('#finishBtn').addEventListener('click', () => {
+  showTab('13');
+  gradeTest();
+});
+
+/* WRITING COUNT */
+const writingArea = $('#writingArea');
+const wordCountEl = $('#wordCount');
+function updateWordCount() {
+  if (!writingArea || !wordCountEl) return;
+  const n = countWords(writingArea.value);
+  wordCountEl.textContent = `Words: ${n} / 25–35`;
+  wordCountEl.className = 'word-count ' + (n >= 25 && n <= 35 ? 'ok' : (n === 0 ? '' : 'bad'));
+}
+writingArea.addEventListener('input', () => { updateWordCount(); saveProgress(); });
+
+$$('input[type="radio"]').forEach(r => {
+  r.addEventListener('change', () => {
+    document.querySelectorAll(`input[name="${r.name}"]`).forEach(x => {
+      x.closest('.opt').classList.remove('selected');
+    });
+    r.closest('.opt').classList.add('selected');
+    saveProgress();
+  });
+});
+$$('input[type="text"]').forEach(inp => {
+  inp.addEventListener('input', () => saveProgress());
+});
+
+/* GRADING WITHOUT REVEALING CORRECT ANSWERS */
+function gradeTest() {
+  let total = 0, max = 0;
+  const sections = {};
+  $$('.q[data-qid]').forEach(q => {
+    const pts = Number(q.dataset.points || 1);
+    max += pts;
+    const qid = q.dataset.qid;
+    const key = q.dataset.answer;
+    const user = getQValue(qid);
+    const ok = isCorrect(user, key);
+
+    q.classList.remove('correct', 'wrong');
+    const oldFb = q.querySelector('.feedback');
+    if (oldFb) oldFb.remove();
+    const radios = q.querySelectorAll('input[type="radio"]');
+    radios.forEach(r => {
+      const opt = r.closest('.opt');
+      if (opt) opt.classList.remove('correct', 'wrong');
+    });
+
+    if (ok) total += pts;
+    const section = q.closest('.panel');
+    const sid = section ? section.dataset.panel : 'other';
+    if (!sections[sid]) sections[sid] = { ok: 0, total: 0 };
+    sections[sid].total += pts;
+    if (ok) sections[sid].ok += pts;
+  });
+
+  const wtext = writingArea.value.trim();
+  const wc = countWords(wtext);
+  const pct = max ? Math.round(total / max * 100) : 0;
+
+  $('#scoreLine').innerHTML =
+    `Auto score: ${total} / ${max} <span class="badge ${pct >= 70 ? 'ok' : 'warn'}">${pct}%</span>`;
+  $('#sectionBreakdown').innerHTML =
+    '<strong>By section:</strong> ' +
+    Object.entries(sections).map(([id, s]) => `Ex ${id}: ${s.ok}/${s.total}`).join(' · ') +
+    '<div style="margin-top:6px;color:#475569;">Answers are not highlighted. You may review and fix only ONCE.</div>';
+  $('#manualNote').textContent =
+    `Exercise 12 (Writing, 15 pts) is checked by the teacher. Full test = 75 auto + 15 writing = 90 pts. Writing: ${wc} words.`;
+  $('#writingPreview').innerHTML =
+    wtext ? `<strong>Writing:</strong> ${escHtml(wtext)}` : '<em>Writing is empty.</em>';
+
+  lastReport = buildReport(total, max, pct, sections, wtext, wc);
+  updateButtonsState();
+  return lastReport;
+}
+
+function buildReport(total, max, pct, sections, wtext, wc) {
+  const lines = [
+    'Eyes Open 1 — Unit 3 Test',
+    `Student: ${state.studentName}`,
+    `Class: ${state.studentClass || '—'}`,
+    `Attempt: ${state.attemptNumber}`,
+    `Corrections used: ${state.correctionsUsed} / ${CONFIG.maxCorrections}`,
+    `Status: ${state.finalLocked ? 'FINAL' : (state.correctionsUsed >= CONFIG.maxCorrections ? 'AFTER CORRECTION' : 'ATTEMPT 1')}`,
+    `Attempt ID: ${state.attemptId}`,
+    `Auto score: ${total}/${max} (${pct}%) · Writing: 15 pts (teacher) · Total max: 90`,
+    `Sections: ${Object.entries(sections).map(([id, s]) => `Ex ${id}: ${s.ok}/${s.total}`).join(', ')}`,
+    `Writing (${wc} words): ${wtext || '(empty)'}`,
+    ''
+  ];
+  const submission = {
+    id: state.attemptId,
+    n: state.studentName,
+    cls: state.studentClass,
+    a: state.attemptNumber,
+    cu: state.correctionsUsed,
+    ans: getAllAnswers(),
+    w: wtext,
+    sc: total,
+    mx: max,
+    ts: Date.now(),
+    prevGrade: state.teacherGrade || ''
+  };
+  lines.push('=== COPY THIS CODE FOR TEACHER REVIEW ===');
+  lines.push(b64encode(JSON.stringify(submission)));
+  lines.push('=== END ===');
+  return { raw: lines.join('\n'), submission, total, max, pct, sections, wc, wtext };
+}
+
+/* BUTTONS STATE */
+function updateButtonsState() {
+  const reviewBtn = $('#reviewAgainBtn');
+  const mailBtn = $('#mailBtn');
+  const loadBtn = $('#loadReturnBtn');
+  if (!reviewBtn || !mailBtn || !loadBtn) return;
+
+  if (state.finalLocked) {
+    reviewBtn.disabled = true;
+    mailBtn.disabled = true;
+    loadBtn.disabled = true;
+  } else if (state.correctionsUsed >= CONFIG.maxCorrections) {
+    reviewBtn.disabled = true;
+    loadBtn.disabled = true;
+  } else {
+    reviewBtn.disabled = false;
+    loadBtn.disabled = false;
+  }
+}
+
+function updateLockedUI() {
+  $('#reviewAgainBtn').disabled = true;
+  $('#mailBtn').disabled = true;
+  $('#loadReturnBtn').disabled = true;
+  const box = $('#correctionBox');
+  if (box) box.style.display = 'block';
+  $('#correctionBanner').innerHTML =
+    '<div class="banner locked"><strong>Final submission locked.</strong> The test has been submitted and cannot be edited further. Corrections are allowed only once.</div>';
+}
+
+/* CHECK / REVIEW */
+$('#checkBtn').addEventListener('click', () => { gradeTest(); });
+
+$('#reviewAgainBtn').addEventListener('click', () => {
+  if (state.finalLocked) { alert('This submission is already final.'); return; }
+  if (state.correctionsUsed >= CONFIG.maxCorrections) {
+    alert('You have already used your one correction attempt.');
+    return;
+  }
+  if (!confirm('You can review and fix your answers only ONCE. Continue?')) return;
+  state.correctionsUsed = CONFIG.maxCorrections;
+  state.attemptNumber = 2;
+  state.correctionMode = true;
+  state.corrections = $$('.q[data-qid]').map(q => q.dataset.qid).concat('writing');
+  saveProgress();
+  applyCorrectionMode();
+  updateButtonsState();
+  showTab(1);
+});
+
+/* =========================================================
+   ОТПРАВКА ЧЕРЕЗ НАСТОЯЩУЮ ФОРМУ FORMSUBMIT (method="POST")
+   ========================================================= */
+function sendViaFormSubmit(isFinal) {
+  const report = lastReport || gradeTest();
+  const code = b64encode(JSON.stringify(report.submission));
+  const statusText = isFinal ? 'FINAL' : `Attempt ${state.attemptNumber}`;
+
+  syncFormAction();
+  const form = document.getElementById('fsForm');
+  // Очищаем динамические поля
+  Array.from(form.querySelectorAll('input.dyn')).forEach(el => el.remove());
+
+  const fields = {
+    _subject: `${CONFIG.subjectPrefix}: ${state.studentName} — ${statusText} (${report.total}/${report.max})`,
+    Student: state.studentName,
+    Class: state.studentClass || '—',
+    Attempt: state.attemptNumber,
+    Status: statusText,
+    CorrectionsUsed: `${state.correctionsUsed} / ${CONFIG.maxCorrections}`,
+    AttemptID: state.attemptId,
+    AutoScore: `${report.total}/${report.max} (${report.pct}%)`,
+    Sections: Object.entries(report.sections).map(([id, s]) => `Ex ${id}: ${s.ok}/${s.total}`).join(', '),
+    WritingWords: report.wc,
+    WritingText: report.wtext || '(empty)',
+    Report: report.raw,
+    SubmissionCode: code
+  };
+
+  Object.entries(fields).forEach(([name, value]) => {
+    const inp = document.createElement('input');
+    inp.type = 'hidden';
+    inp.name = name;            // обязательный name-атрибут для FormSubmit
+    inp.value = value;
+    inp.className = 'dyn';
+    form.appendChild(inp);
+  });
+
+  // Отправка формы в скрытый iframe — ученик остаётся на странице
+  form.submit();
+
+  return {
+    ok: true,
+    via: 'formsubmit',
+    message: 'If this is your first submission, check your email (and Spam) for the FormSubmit confirmation link.'
+  };
+}
+
+$('#mailBtn').addEventListener('click', () => {
+  if (state.finalLocked) { alert('Already submitted as final.'); return; }
+  const isFinal = state.correctionsUsed >= CONFIG.maxCorrections;
+  const msg = isFinal
+    ? 'This is the final submission after your one allowed correction. After sending, editing will be locked. Continue?'
+    : 'Send current result to teacher? You will still have 1 correction available if needed.';
+  if (!confirm(msg)) return;
+
+  lastReport = lastReport || gradeTest();
+  state.submitted = true;
+
+  if (!CONFIG.teacherEmail || CONFIG.teacherEmail.includes('example.com')) {
+    alert('Teacher email is not configured in CONFIG.teacherEmail!');
+    $('#emailStatus').textContent = 'Error: set a real teacher email in CONFIG.teacherEmail';
+    $('#emailStatus').className = 'email-status err';
+    return;
+  }
+
+  $('#emailStatus').textContent = 'Sending...';
+  $('#emailStatus').className = 'email-status';
+
+  const res = sendViaFormSubmit(isFinal);
+  $('#emailStatus').textContent =
+    'Result sent ✓ (First time? Check teacher email and Spam for the FormSubmit activation link.)';
+  $('#emailStatus').className = 'email-status ok';
+
+  if (isFinal) {
+    state.finalLocked = true;
+    setAllInputsDisabled(true);
+    updateLockedUI();
+  }
+  saveProgress();
+  updateButtonsState();
+});
+
+$('#copyBtn').addEventListener('click', async () => {
+  if (!lastReport) gradeTest();
+  try {
+    await navigator.clipboard.writeText(lastReport.raw);
+    alert('Report copied.');
+  } catch (e) { alert('Copy failed. Use Download .txt.'); }
+});
+
+$('#downloadBtn').addEventListener('click', () => {
+  if (!lastReport) gradeTest();
+  const blob = new Blob([lastReport.raw], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `result_${state.attemptId}.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+/* LOAD TEACHER RETURN CODE (ONLY ONCE) */
+$('#loadReturnBtn').addEventListener('click', () => {
+  if (state.finalLocked) {
+    alert('Final submission locked. Corrections are no longer possible.');
+    return;
+  }
+  if (state.correctionsUsed >= CONFIG.maxCorrections) {
+    alert('You can correct the test only once. You have already used your correction.');
+    return;
+  }
+  const code = $('#returnCodeInput').value.trim();
+  if (!code) { alert('Paste the return code first.'); return; }
+  let data;
+  try {
+    data = JSON.parse(b64decode(code));
+  } catch (e) {
+    alert('Invalid code. Copy it again from your teacher\'s message.');
+    return;
+  }
+  if (!data || !data.id) { alert('Code is invalid.'); return; }
+
+  state.corrections = data.c || [];
+  state.teacherGrade = data.g || '';
+  state.teacherFeedback = data.fb || '';
+  state.correctionMode = true;
+  state.correctionsUsed = CONFIG.maxCorrections;
+  state.attemptNumber = 2;
+  state.submitted = false;
+  saveProgress();
+  applyCorrectionMode();
+  updateButtonsState();
+  showTab(1);
+  alert('Corrections loaded. Fix the marked items and submit final result. This was your one allowed correction.');
+});
+
+function applyCorrectionMode() {
+  $$('.q[data-qid]').forEach(q => {
+    const qid = q.dataset.qid;
+    const needsFix = state.corrections.includes(qid);
+    const inp = q.querySelector('input[type="text"]');
+    const radios = q.querySelectorAll('input[type="radio"]');
+    if (inp) inp.disabled = !needsFix;
+    radios.forEach(r => r.disabled = !needsFix);
+    q.classList.remove('fix');
+    if (needsFix) q.classList.add('fix');
+  });
+  if (writingArea) {
+    writingArea.disabled = !state.corrections.includes('writing');
+    if (state.corrections.includes('writing')) writingArea.style.borderColor = 'var(--fix)';
+  }
+  showCorrectionBanner();
+  $('#studentBadge').textContent = state.studentName + ' · Attempt ' + state.attemptNumber;
+}
+
+function showCorrectionBanner() {
+  const box = $('#correctionBox');
+  if (!state.correctionMode && !state.finalLocked) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  let html = '';
+  if (state.teacherGrade) {
+    html += `<div class="banner grade"><strong>Teacher's preliminary grade:</strong> ${escHtml(state.teacherGrade)}</div>`;
+  }
+  if (state.teacherFeedback) {
+    html += `<div class="banner"><strong>Teacher's feedback:</strong> ${escHtml(state.teacherFeedback)}</div>`;
+  }
+  if (state.finalLocked) {
+    html += `<div class="banner locked"><strong>Final submission locked.</strong> Corrections used: ${state.correctionsUsed}/${CONFIG.maxCorrections}.</div>`;
+  } else if (state.correctionsUsed >= CONFIG.maxCorrections) {
+    html += `<div class="banner"><strong>Correction mode.</strong> You are using your ONE allowed correction. After the next submit, the test will lock.</div>`;
+  }
+  $('#correctionBanner').innerHTML = html;
+}
+
+/* TEACHER MODE */
+function initTeacherMode() {
+  if (!isTeacherMode) return;
+  $('#parseSubmissionBtn').addEventListener('click', () => {
+    const code = $('#submissionCodeInput').value.trim();
+    let data;
+    try { data = JSON.parse(b64decode(code)); }
+    catch (e) { alert('Invalid submission code.'); return; }
+    renderReview(data);
+  });
+  $('#genReturnBtn').addEventListener('click', () => {
+    if (window.__reviewCorrectionsUsed >= CONFIG.maxCorrections || window.__reviewAttempt >= 2) {
+      alert('Only one correction is allowed. This submission has already used its correction or is final.');
+      return;
+    }
+    const grade = $('#teacherGradeInput').value.trim();
+    const fb = $('#teacherFeedbackInput').value.trim();
+    const corrections = $$('#reviewList input[type="checkbox"]:checked').map(cb => cb.dataset.qid);
+    const data = {
+      id: window.__reviewAttemptId,
+      n: window.__reviewStudentName,
+      c: corrections,
+      g: grade,
+      fb: fb
+    };
+    $('#returnCodeOutput').value = b64encode(JSON.stringify(data));
+  });
+  $('#copyReturnBtn').addEventListener('click', async () => {
+    const code = $('#returnCodeOutput').value;
+    if (!code) return;
+    try { await navigator.clipboard.writeText(code); alert('Return code copied.'); }
+    catch (e) { alert('Copy failed.'); }
+  });
+}
+
+function renderReview(data) {
+  window.__reviewAttemptId = data.id;
+  window.__reviewStudentName = data.n;
+  window.__reviewCorrectionsUsed = data.cu || 0;
+  window.__reviewAttempt = data.a || 1;
+  const ans = data.ans || {};
+  const listEl = $('#reviewList');
+  let html = '';
+  const stats = { ok: 0, wrong: 0 };
+  $$('.q[data-qid]').forEach(q => {
+    const qid = q.dataset.qid;
+    const pts = Number(q.dataset.points || 1);
+    const key = q.dataset.answer || '';
+    const user = ans[qid] || '';
+    let cls = 'wrong', mark = ' ✗';
+    if (isCorrect(user, key)) { cls = 'ok'; stats.ok += pts; mark = ' ✓'; }
+    else { stats.wrong += pts; }
+    html += `<div class="review-item ${cls}">
+      <label>
+        <input type="checkbox" data-qid="${qid}">
+        <span><b>${escHtml(qid)}</b>${mark} <small>(${pts} pts)</small></span>
+      </label>
+      <div class="review-answer">Student: <b>${escHtml(user || '—')}</b> · Key: <span class="review-key">${escHtml(key)}</span></div>
+    </div>`;
+  });
+  html += `<div class="review-item manual">
+    <label>
+      <input type="checkbox" data-qid="writing">
+      <span><b>12 (Writing)</b> <small>(15 pts — teacher)</small></span>
+    </label>
+    <div class="review-answer">Student text (${countWords(data.w)} words): ${escHtml(data.w || '—')}</div>
+  </div>`;
+  listEl.innerHTML = html;
+
+  const corrUsed = data.cu || 0;
+  const attempt = data.a || 1;
+  const canReturn = corrUsed < CONFIG.maxCorrections && attempt < 2;
+  $('#genReturnBtn').disabled = !canReturn;
+
+  $('#reviewStudentInfo').innerHTML = `
+    <b>${escHtml(data.n || '?')}</b> · ${escHtml(data.cls || '—')} · Attempt ${escHtml(String(attempt))} ·
+    ID: <code>${escHtml(data.id || '?')}</code><br>
+    Auto score: <b>${data.sc}/${data.mx}</b> ·
+    ✓ ${stats.ok} pts · ✗ ${stats.wrong} pts<br>
+    Corrections used: <b>${corrUsed} / ${CONFIG.maxCorrections}</b>
+    ${!canReturn ? ' <span class="badge fix">correction already used / final</span>' : ' <span class="badge ok">1 correction available</span>'}
+    ${data.prevGrade ? '<br><b>Previous teacher grade:</b> ' + escHtml(data.prevGrade) : ''}
+  `;
+  $('#reviewArea').style.display = 'block';
+}
+
+/* INIT */
+checkGate();
+initTeacherMode();
+if (isTeacherMode) showTab('1');
+</script>
+</body>
+</html>
